@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Universal Combo Finder</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 18px 16px 22px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    header p { font-size: 12px; opacity: 0.9; margin-bottom: 12px; }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box input {
+      width: 100%;
+      padding: 12px 40px 12px 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      outline: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .clear-btn {
+      position: absolute;
+      right: 12px;
+      background: #e2e8f0;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .brand-bar {
+      padding: 6px 16px 12px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .brand-bar::-webkit-scrollbar { display: none; }
+    .brand-chip {
+      background: #e2e8f0;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .brand-chip.active { background: #0f172a; color: white; }
+
+    .container { padding: 0 16px; }
+    .stats { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; }
+    .badge.glass { background: #dbeafe; color: #1e40af; }
+    .badge.display { background: #fef3c7; color: #92400e; }
+    .badge.battery { background: #dcfce7; color: #166534; }
+    .brand-tag { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .model-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .compat-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .compat-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .compat-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #1e293b;
+    }
+
+    .pro-box {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: white;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pro-box h3 { font-size: 14px; margin-bottom: 2px; }
+    .pro-box p { font-size: 11px; color: #cbd5e1; }
+    .reward-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .ad-banner-space {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 55px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #64748b;
+      border-top: 1px solid #cbd5e1;
+      z-index: 999;
+    }
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Universal Combo</h1>
+    <p>Screen Guard • Display • Battery Compatibility</p>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search model (e.g. Redmi 9A, A12, Y20, iPhone 13)..." oninput="handleSearch()" />
+      <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setCategory('All', this)">All</button>
+    <button class="tab-btn" onclick="setCategory('Tempered Glass', this)">🛡️ Screen Guard</button>
+    <button class="tab-btn" onclick="setCategory('Display', this)">📱 Display / Combo</button>
+    <button class="tab-btn" onclick="setCategory('Battery', this)">🔋 Battery</button>
+  </div>
+
+  <div class="brand-bar" id="brandBar"></div>
+
+  <div class="container">
+    <div class="pro-box" id="rewardBox">
+      <div>
+        <h3>🔓 Unlock Extra & VIP Models</h3>
+        <p>Watch a short rewarded ad to unlock extra combo list</p>
+      </div>
+      <button class="reward-btn" onclick="showRewardedAd()">Watch Ad</button>
+    </div>
+
+    <div class="stats" id="statsText">Showing results...</div>
+    <div id="resultsList"></div>
+  </div>
+
+  <div class="ad-banner-space" id="bannerPlaceholder">
+    Unity Banner Ad Area (BP_Banner_Android)
+  </div>
+
+  <script src="cordova.js"></script>
+  <script>
+    const UNITY_GAME_ID = "800484296";
+    const TEST_MODE = true; // Play Store-ൽ പബ്ലിഷ് ചെയ്യുമ്പോൾ false ആക്കുക
+    const BANNER_ID = "BP_Banner_Android";
+    const INTERSTITIAL_ID = "BP_Interstitial_Android";
+    const REWARDED_ID = "BP_Rewarded_Android";
+
+    let searchCount = 0;
+    let vipUnlocked = false;
+
+    document.addEventListener("deviceready", function () {
+      if (window.unityads) {
+        window.unityads.initialize(UNITY_GAME_ID, TEST_MODE, function () {
+          showBannerAd();
+        }, function (err) {
+          console.error("Unity Ads Error:", err);
+        });
+      }
+    }, false);
+
+    function showBannerAd() {
+      if (window.unityads) {
+        window.unityads.showBanner(BANNER_ID, "BOTTOM_CENTER");
+        document.getElementById("bannerPlaceholder").style.display = "none";
+      }
+    }
+
+    function showInterstitialAd() {
+      if (window.unityads) {
+        window.unityads.showInterstitial(INTERSTITIAL_ID);
+      }
+    }
+
+    function showRewardedAd() {
+      if (window.unityads) {
+        window.unityads.showRewarded(REWARDED_ID, function () {
+          vipUnlocked = true;
+          document.getElementById("rewardBox").style.display = "none";
+          alert("Extra Models Unlocked! 🎉");
+          renderList();
+        }, function () {
+          alert("Ad not ready yet. Please try again in a few seconds.");
+        });
+      } else {
+        vipUnlocked = true;
+        document.getElementById("rewardBox").style.display = "none";
+        renderList();
+      }
+    }
+
+    const comboDatabase = [
+      // iPhone
+      { category: "Tempered Glass", brand: "iPhone", model: "iPhone 13 / 13 Pro / 14", vip: false, compatible: ["iPhone 13", "iPhone 13 Pro", "iPhone 14", "iPhone 16e"] },
+      { category: "Tempered Glass", brand: "iPhone", model: "iPhone X / XS / 11 Pro", vip: false, compatible: ["iPhone X", "iPhone XS", "iPhone 11 Pro"] },
+      { category: "Tempered Glass", brand: "iPhone", model: "iPhone XR / 11", vip: false, compatible: ["iPhone XR", "iPhone 11"] },
+      { category: "Tempered Glass", brand: "iPhone", model: "iPhone 15 / 16", vip: false, compatible: ["iPhone 15", "iPhone 16"] },
+      { category: "Display", brand: "iPhone", model: "iPhone 13 / 14 Display Note", vip: true, compatible: ["iPhone 13 (IC Transfer)", "iPhone 14 (Check Camera/Sensor)"] },
+
+      // Samsung
+      { category: "Display", brand: "Samsung", model: "Samsung A12 / M12 / F12", vip: false, compatible: ["Galaxy A12 (A125)", "Galaxy M12 (M127)", "Galaxy F12", "Galaxy A02s / A03s (Check Flex)"] },
+      { category: "Battery", brand: "Samsung", model: "Samsung WT-S-W1 (5000mAh)", vip: false, compatible: ["Galaxy A12", "Galaxy M12", "Galaxy F12", "Galaxy M02s", "Galaxy A03s"] },
+      { category: "Tempered Glass", brand: "Samsung", model: "Samsung A14 / A15 / A24 / A25", vip: false, compatible: ["Galaxy A14 5G", "Galaxy A15", "Galaxy A24", "Galaxy A25", "Galaxy M34 / F34"] },
+      { category: "Display", brand: "Samsung", model: "Samsung A30 / A30s / A50 / A50s", vip: false, compatible: ["Galaxy A30", "Galaxy A30s", "Galaxy A50", "Galaxy A50s"] },
+      { category: "Display", brand: "Samsung", model: "Samsung A51 / M31s OLED Universal", vip: true, compatible: ["Galaxy A51", "Galaxy M31s (Frame Modification)"] },
+
+      // Redmi / Poco
+      { category: "Display", brand: "Redmi", model: "Redmi 9A / 9C / 9i / 10A", vip: false, compatible: ["Redmi 9A", "Redmi 9C", "Redmi 9i", "Redmi 10A", "Poco C3", "Poco C31"] },
+      { category: "Battery", brand: "Redmi", model: "Redmi BN56 / BN5A Battery", vip: false, compatible: ["Redmi 9A", "Redmi 9C", "Redmi 10A", "Poco C3", "Poco C31"] },
+      { category: "Display", brand: "Redmi", model: "Redmi Note 10 / Note 10S / Poco M5s", vip: false, compatible: ["Redmi Note 10 (4G)", "Redmi Note 10S", "Poco M5s", "Redmi Note 11 SE"] },
+      { category: "Battery", brand: "Redmi", model: "Redmi BN53 Battery (5000mAh)", vip: false, compatible: ["Redmi Note 9", "Redmi 10X 4G", "Poco M2"] },
+      { category: "Tempered Glass", brand: "Redmi", model: "Redmi Note 12 / Note 13 / Poco X5", vip: false, compatible: ["Redmi Note 12 5G", "Redmi Note 13 5G", "Poco X5 5G", "Poco X6 Neo"] },
+      { category: "Display", brand: "Redmi", model: "Redmi 12C / Poco C55", vip: true, compatible: ["Redmi 12C", "Poco C55"] },
+
+      // Vivo
+      { category: "Display", brand: "Vivo", model: "Vivo Y20 / Y12s / Y20i / Y20G", vip: false, compatible: ["Vivo Y20", "Vivo Y20i", "Vivo Y20s", "Vivo Y12s", "Vivo Y11 (2019)", "Vivo Y3s", "Vivo Y21 (Check Version)"] },
+      { category: "Battery", brand: "Vivo", model: "Vivo B-O5 / B-G7 Battery", vip: false, compatible: ["Vivo Y20", "Vivo Y12s", "Vivo Y21", "Vivo Y33s", "Vivo Y15s"] },
+      { category: "Tempered Glass", brand: "Vivo", model: "Vivo Y16 / Y22 / Y35 / Y02", vip: false, compatible: ["Vivo Y16", "Vivo Y22", "Vivo Y35", "Vivo Y02", "Vivo Y17s"] },
+      { category: "Display", brand: "Vivo", model: "Vivo Y15 / Y12 / Y17 / U10", vip: false, compatible: ["Vivo Y15 (2019)", "Vivo Y12", "Vivo Y17", "Vivo U10"] },
+
+      // Oppo & Realme
+      { category: "Display", brand: "Oppo", model: "Oppo A15 / A15s / A16k / Realme C11", vip: false, compatible: ["Oppo A15", "Oppo A15s", "Oppo A16e", "Oppo A16k", "Realme C11 (2020)", "Realme C12", "Realme C15", "Narzo 20 / 30A"] },
+      { category: "Battery", brand: "Realme", model: "Realme BLP729 Battery", vip: false, compatible: ["Realme 5 / 5i / 5s", "Realme 6i", "Realme C3", "Oppo A5 (2020)", "Oppo A9 (2020)", "Oppo A31"] },
+      { category: "Tempered Glass", brand: "Realme", model: "Realme C53 / C55 / Narzo N53", vip: false, compatible: ["Realme C53", "Realme C55", "Realme Narzo N53"] },
+      { category: "Display", brand: "Realme", model: "Realme C30 / C33 / C30s / Narzo 50i Prime", vip: true, compatible: ["Realme C30", "Realme C30s", "Realme C33", "Narzo 50i Prime"] },
+
+      // Tecno & Infinix
+      { category: "Display", brand: "Tecno", model: "Tecno Spark 8C / Pop 5 LTE / Infinix Smart 6", vip: false, compatible: ["Tecno Spark 8C", "Tecno Pop 5 Pro", "Infinix Smart 6", "Infinix Hot 12i", "Itel Vision 3"] },
+      { category: "Display", brand: "Infinix", model: "Infinix Hot 10 Play / Hot 11 Play / Tecno Pova Neo", vip: false, compatible: ["Infinix Hot 10 Play", "Infinix Hot 11 Play", "Tecno Pova Neo", "Tecno Spark 7P"] },
+      { category: "Battery", brand: "Infinix", model: "Infinix BL-49FX / BL-58BX Battery", vip: true, compatible: ["Infinix Hot 10 Play", "Infinix Hot 11 Play", "Tecno Spark Power 2", "Tecno Pova 2"] }
+    ];
+
+    const brands = ["All", "iPhone", "Samsung", "Redmi", "Oppo", "Vivo", "Realme", "Tecno", "Infinix"];
+    let selectedCategory = "All";
+    let selectedBrand = "All";
+
+    function initBrands() {
+      const bar = document.getElementById("brandBar");
+      bar.innerHTML = brands.map(b =>
+        `<button class="brand-chip ${b === 'All' ? 'active' : ''}" onclick="setBrand('${b}', this)">${b}</button>`
+      ).join("");
+    }
+
+    function setCategory(cat, btn) {
+      selectedCategory = cat;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      triggerInterstitialCheck();
+      renderList();
+    }
+
+    function setBrand(brand, btn) {
+      selectedBrand = brand;
+      document.querySelectorAll(".brand-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderList();
+    }
+
+    function handleSearch() {
+      const val = document.getElementById("searchInput").value;
+      document.getElementById("clearBtn").style.display = val ? "block" : "none";
+      if (val.length > 3) {
+        triggerInterstitialCheck();
+      }
+      renderList();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearBtn").style.display = "none";
+      renderList();
+    }
+
+    function triggerInterstitialCheck() {
+      searchCount++;
+      if (searchCount % 5 === 0) {
+        showInterstitialAd();
+      }
+    }
+
+    function renderList() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const container = document.getElementById("resultsList");
+
+      const filtered = comboDatabase.filter(item => {
+        if (item.vip && !vipUnlocked) return false;
+        if (selectedCategory !== "All" && item.category !== selectedCategory) return false;
+        if (selectedBrand !== "All" && item.brand !== selectedBrand) return false;
+        if (query) {
+          const inModel = item.model.toLowerCase().includes(query);
+          const inBrand = item.brand.toLowerCase().includes(query);
+          const inCompat = item.compatible.some(c => c.toLowerCase().includes(query));
+          return inModel || inBrand || inCompat;
+        }
+        return true;
+      });
+
+      document.getElementById("statsText").innerText = `Showing ${filtered.length} universal combo matches`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty">No matching combo found.<br><small>Try searching another model number or unlock extra models.</small></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        let badgeClass = item.category === "Tempered Glass" ? "glass" : (item.category === "Display" ? "display" : "battery");
+        return `
+          <div class="card">
+            <div class="card-header">
+              <span class="badge ${badgeClass}">${item.category}</span>
+              <span class="brand-tag">${item.brand}</span>
+            </div>
+            <div class="model-title">${item.model}</div>
+            <div class="compat-label">UNIVERSAL COMPATIBLE MODELS:</div>
+            <div class="compat-list">
+              ${item.compatible.map(c => `<span class="compat-item">${c}</span>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    initBrands();
+    renderList();
+  </script>
+</body>
+</html>
