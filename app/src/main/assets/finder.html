@@ -226,12 +226,7 @@
     Unity Banner Ad Area (BP_Banner_Android)
   </div>
 
-  <script src="cordova.js"></script>
-  <script>
-    
-const UNITY_GAME_ID = "800484296";
-const TEST_MODE = true;
-
+  
 const BANNER_ID = "BP_Banner_Android";
 const INTERSTITIAL_ID = "BP_Interstitial_Android";
 const REWARDED_ID = "BP_Rewarded_Android";
@@ -240,18 +235,37 @@ let searchCount = 0;
 let vipUnlocked = false;
 
 function showBannerAd() {
-  if (window.AndroidAds) {
-    window.AndroidAds.showBanner(BANNER_ID);
-  }
+    // Native Android Banner is controlled by MainActivity.java
 }
 
 function showInterstitialAd() {
-  if (window.AndroidAds) {
-    window.AndroidAds.showInterstitial(INTERSTITIAL_ID);
-  }
+    if (window.AndroidAds) {
+        window.AndroidAds.showInterstitial(INTERSTITIAL_ID);
+    }
 }
 
 function showRewardedAd() {
+    if (window.AndroidAds) {
+        window.AndroidAds.showRewarded(REWARDED_ID);
+    } else {
+        alert("Android Ads connection is not available.");
+    }
+}
+
+window.onUnityRewarded = function() {
+    vipUnlocked = true;
+
+    document.getElementById("rewardBox").style.display = "none";
+
+    alert("Extra Models Unlocked! 🎉");
+
+    renderList();
+};
+
+window.onUnityRewardFailed = function() {
+    alert("Ad not completed or not available. Please try again.");
+};
+ {
   if (window.AndroidAds) {
     window.AndroidAds.showRewarded(REWARDED_ID);
   } else {
