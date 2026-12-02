@@ -226,7 +226,7 @@
     Unity Banner Ad Area (BP_Banner_Android)
   </div>
 
-  
+<script>
 const BANNER_ID = "BP_Banner_Android";
 const INTERSTITIAL_ID = "BP_Interstitial_Android";
 const REWARDED_ID = "BP_Rewarded_Android";
@@ -235,7 +235,7 @@ let searchCount = 0;
 let vipUnlocked = false;
 
 function showBannerAd() {
-    // Native Android Banner is controlled by MainActivity.java
+    // Banner is controlled by Android MainActivity
 }
 
 function showInterstitialAd() {
@@ -254,52 +254,18 @@ function showRewardedAd() {
 
 window.onUnityRewarded = function() {
     vipUnlocked = true;
-
     document.getElementById("rewardBox").style.display = "none";
-
     alert("Extra Models Unlocked! 🎉");
-
     renderList();
 };
 
 window.onUnityRewardFailed = function() {
     alert("Ad not completed or not available. Please try again.");
 };
- {
-  if (window.AndroidAds) {
-    window.AndroidAds.showRewarded(REWARDED_ID);
-  } else {
-    alert("Unity Ads connection is not available.");
-  }
-}
 
-// Called by Android only after Unity confirms the reward.
-window.onUnityRewarded = function () {
-  vipUnlocked = true;
-  document.getElementById("rewardBox").style.display = "none";
-  alert("Extra Models Unlocked! 🎉");
-  renderList();
-};
 
-window.onUnityRewardFailed = function () {
-  alert("Ad is not ready. Please try again.");
-};
- {
-      if (window.unityads) {
-        window.unityads.showRewarded(REWARDED_ID, function () {
-          vipUnlocked = true;
-          document.getElementById("rewardBox").style.display = "none";
-          alert("Extra Models Unlocked! 🎉");
-          renderList();
-        }, function () {
-          alert("Ad not ready yet. Please try again in a few seconds.");
-        });
-      } else {
-        alert("Rewarded Ads SDK is not connected yet. Please try again later.");
-      }
-    }
+  
 
-    const comboDatabase = [
       // iPhone
       { category: "Tempered Glass", brand: "iPhone", model: "iPhone 13 / 13 Pro / 14", vip: false, compatible: ["iPhone 13", "iPhone 13 Pro", "iPhone 14", "iPhone 16e"] },
       { category: "Tempered Glass", brand: "iPhone", model: "iPhone X / XS / 11 Pro", vip: false, compatible: ["iPhone X", "iPhone XS", "iPhone 11 Pro"] },
