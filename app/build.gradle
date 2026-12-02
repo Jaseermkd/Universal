@@ -1,21 +1,419 @@
 
-plugins {
-    id 'com.android.application'
-}
+package com.universal.combo;
 
-android {
-    namespace 'com.universal.combo'
-    compileSdk 35
+import android.app.Activity;
+import android.os.Bundle;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.util.Log;
 
-    defaultConfig {
-        applicationId 'com.universal.combo'
-        minSdk 23
-        targetSdk 35
-        versionCode 1
-        versionName '1.0'
+import com.unity3d.ads.*;
+
+public class MainActivity extends Activity {
+
+    private static final String TAG = "UniversalAds";
+
+    private static final String GAME_ID = "800484296";
+    private static final boolean TEST_MODE = true;
+
+    private static final String BANNER_ID = "BP_Banner_Android";
+    private static final String INTERSTITIAL_ID = "BP_Interstitial_Android";
+    private static final String REWARDED_ID = "BP_Rewarded_Android";
+
+    private WebView webView;
+    private FrameLayout rootLayout;
+    private FrameLayout bannerContainer;
+
+    private InterstitialAd interstitialAd;
+    private RewardedAd rewardedAd;
+    private BannerAd bannerAd;
+
+    private boolean adsInitialized = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        rootLayout = new FrameLayout(this);
+
+        webView = new WebView(this);
+
+        webView.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+
+        webView.setWebViewClient(new WebViewClient());
+
+        webView.addJavascriptInterface(
+                new AndroidAdsBridge(),
+                "AndroidAds"
+        );
+
+        rootLayout.addView(webView);
+
+        bannerContainer = new FrameLayout(this);
+
+        FrameLayout.LayoutParams bannerParams =
+                new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(50),
+                        android.view.Gravity.BOTTOM
+                );
+
+        rootLayout.addView(bannerContainer, bannerParams);
+
+        setContentView(rootLayout);
+
+        webView.loadUrl("file:///android_asset/index.html");
+
+        initializeUnityAds();
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources()
+                .getDisplayMetrics().density);
+    }
+
+    private void initializeUnityAds() {
+
+        InitializationConfiguration config =
+                new InitializationConfiguration.Builder(GAME_ID)
+                        .withContext(this)
+                        .withTestMode(TEST_MODE)
+                        .build();
+
+        UnityAds.initialize(config, error -> {
+
+            if (error == null) {
+
+                adsInitialized = true;
+
+                Log.d(TAG, "Unity Ads Initialized");
+
+                loadBannerAd();
+                loadInterstitialAd();
+                loadRewardedAd();
+
+            } else {
+
+                Log.e(TAG, "Initialization Error: "
+                        + error.getMessage());
+            }
+        });
+    }
+
+    // BANNER AD
+
+    private void loadBannerAd() {
+
+        BannerShowListener showListener =
+                new BannerShowListener() {
+
+            @Override
+            public void onImpression(BannerAd ad) {
+                Log.d(TAG, "Banner Impression");
+            }
+
+            @Override
+            public void onClicked(BannerAd ad) {
+                Log.d(TAG, "Banner Clicked");
+            }
+
+            @Override
+            public void onFailedToShow(
+                    BannerAd ad,
+                    UnityAdsError error) {
+
+                Log.e(TAG, "Banner Show Failed: "
+                        + error.getMessage());
+            }
+        };
+
+        BannerConfiguration config =
+                new BannerConfiguration.Builder(
+                        BANNER_ID,
+                        new BannerSize(320, 50),
+                        showListener
+                ).build();
+
+        BannerAd.load(
+                config,
+                new LoadListener<BannerAd>() {
+
+            @Override
+            public void onAdLoaded(
+                    BannerAd ad,
+                    UnityAdsError error) {
+
+                if (ad != null && error == null) {
+
+                    bannerAd = ad;
+
+                    runOnUiThread(() -> {
+
+                        View adView = bannerAd.getView();
+
+                        if (adView != null) {
+
+                            bannerContainer.removeAllViews();
+
+                            bannerContainer.addView(
+                                    adView,
+                                    new FrameLayout.LayoutParams(
+                                            ViewGroup.LayoutParams.MATCH_PARENT,
+                                            dp(50)
+                                    )
+                            );
+
+                            webView.evaluateJavascript(
+                                    "document.getElementById('bannerPlaceholder').style.display='none';",
+                                    null
+                            );
+                        }
+                    });
+
+                } else {
+
+                    Log.e(TAG, "Banner Load Failed: "
+                            + (error != null
+                            ? error.getMessage() : "Unknown error"));
+                }
+            }
+        });
+    }
+
+    // INTERSTITIAL AD
+
+    private void loadInterstitialAd() {
+
+        LoadConfiguration config =
+                new LoadConfiguration.Builder(
+                        INTERSTITIAL_ID
+                ).build();
+
+        InterstitialAd.load(
+                config,
+                (ad, error) -> {
+
+            if (ad != null) {
+
+                interstitialAd = ad;
+
+                Log.d(TAG, "Interstitial Loaded");
+
+            } else {
+
+                Log.e(TAG, "Interstitial Load Failed: "
+                        + (error != null
+                        ? error.getMessage() : "Unknown error"));
+            }
+        });
+    }
+
+    // REWARDED AD
+
+    private void loadRewardedAd() {
+
+        LoadConfiguration config =
+                new LoadConfiguration.Builder(
+                        REWARDED_ID
+                ).build();
+
+        RewardedAd.load(
+                config,
+                (ad, error) -> {
+
+            if (ad != null) {
+
+                rewardedAd = ad;
+
+                Log.d(TAG, "Rewarded Ad Loaded");
+
+            } else {
+
+                Log.e(TAG, "Rewarded Load Failed: "
+                        + (error != null
+                        ? error.getMessage() : "Unknown error"));
+            }
+        });
+    }
+
+    // JAVASCRIPT BRIDGE
+
+    private class AndroidAdsBridge {
+
+        @JavascriptInterface
+        public void showInterstitial(String placementId) {
+
+            runOnUiThread(() -> {
+
+                if (!adsInitialized ||
+                        !INTERSTITIAL_ID.equals(placementId) ||
+                        interstitialAd == null) {
+
+                    Log.d(TAG, "Interstitial Not Ready");
+                    return;
+                }
+
+                InterstitialAd currentAd = interstitialAd;
+                interstitialAd = null;
+
+                ShowConfiguration showConfig =
+                        new ShowConfiguration.Builder().build();
+
+                currentAd.show(
+                        MainActivity.this,
+                        showConfig,
+                        new InterstitialShowListener() {
+
+                    @Override
+                    public void onStarted(InterstitialAd ad) {
+                        Log.d(TAG, "Interstitial Started");
+                    }
+
+                    @Override
+                    public void onClicked(InterstitialAd ad) {
+                        Log.d(TAG, "Interstitial Clicked");
+                    }
+
+                    @Override
+                    public void onCompleted(
+                            InterstitialAd ad,
+                            ShowFinishState state) {
+
+                        Log.d(TAG, "Interstitial Completed");
+                        loadInterstitialAd();
+                    }
+
+                    @Override
+                    public void onFailed(
+                            InterstitialAd ad,
+                            UnityAdsError error) {
+
+                        Log.e(TAG, "Interstitial Show Failed: "
+                                + error.getMessage());
+
+                        loadInterstitialAd();
+                    }
+                });
+            });
+        }
+
+        @JavascriptInterface
+        public void showRewarded(String placementId) {
+
+            runOnUiThread(() -> {
+
+                if (!adsInitialized ||
+                        !REWARDED_ID.equals(placementId) ||
+                        rewardedAd == null) {
+
+                    notifyRewardFailed();
+                    loadRewardedAd();
+                    return;
+                }
+
+                RewardedAd currentAd = rewardedAd;
+                rewardedAd = null;
+
+                ShowConfiguration showConfig =
+                        new ShowConfiguration.Builder().build();
+
+                currentAd.show(
+                        MainActivity.this,
+                        showConfig,
+                        new RewardedShowListener() {
+
+                    @Override
+                    public void onStarted(RewardedAd ad) {
+                        Log.d(TAG, "Rewarded Started");
+                    }
+
+                    @Override
+                    public void onClicked(RewardedAd ad) {
+                        Log.d(TAG, "Rewarded Clicked");
+                    }
+
+                    @Override
+                    public void onRewarded(RewardedAd ad) {
+
+                        runOnUiThread(() -> {
+
+                            webView.evaluateJavascript(
+                                    "window.onUnityRewarded && window.onUnityRewarded();",
+                                    null
+                            );
+                        });
+                    }
+
+                    @Override
+                    public void onCompleted(
+                            RewardedAd ad,
+                            ShowFinishState state) {
+
+                        Log.d(TAG, "Rewarded Completed: " + state);
+                        loadRewardedAd();
+                    }
+
+                    @Override
+                    public void onFailed(
+                            RewardedAd ad,
+                            UnityAdsError error) {
+
+                        Log.e(TAG, "Rewarded Show Failed: "
+                                + error.getMessage());
+
+                        notifyRewardFailed();
+                        loadRewardedAd();
+                    }
+                });
+            });
+        }
+    }
+
+    private void notifyRewardFailed() {
+
+        runOnUiThread(() -> {
+
+            if (webView != null) {
+
+                webView.evaluateJavascript(
+                        "window.onUnityRewardFailed && window.onUnityRewardFailed();",
+                        null
+                );
+            }
+        });
+    }
+
+    @Override
+    public void onBackPressed() {
+
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
+
+        super.onDestroy();
     }
 }
 
-dependencies {
-    implementation 'com.unity3d.ads:unity-ads:4.22.0'
-}
