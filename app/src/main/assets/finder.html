@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,6 +30,20 @@
       top: 0;
       z-index: 100;
     }
+
+    .home-btn {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
     header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
     header p { font-size: 12px; opacity: 0.9; margin-bottom: 12px; }
 
@@ -172,8 +187,13 @@
 <body>
 
   <header>
+    <button class="home-btn" onclick="window.location.href='index.html'">
+      ← Home Screen
+    </button>
+
     <h1>Universal Combo</h1>
     <p>Screen Guard • Display • Battery Compatibility</p>
+
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Search model (e.g. Redmi 9A, A12, Y20, iPhone 13)..." oninput="handleSearch()" />
       <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
@@ -209,7 +229,7 @@
   <script src="cordova.js"></script>
   <script>
     const UNITY_GAME_ID = "800484296";
-    const TEST_MODE = true; // Play Store-ൽ പബ്ലിഷ് ചെയ്യുമ്പോൾ false ആക്കുക
+    const TEST_MODE = true;
     const BANNER_ID = "BP_Banner_Android";
     const INTERSTITIAL_ID = "BP_Interstitial_Android";
     const REWARDED_ID = "BP_Rewarded_Android";
@@ -251,9 +271,7 @@
           alert("Ad not ready yet. Please try again in a few seconds.");
         });
       } else {
-        vipUnlocked = true;
-        document.getElementById("rewardBox").style.display = "none";
-        renderList();
+        alert("Rewarded Ads SDK is not connected yet. Please try again later.");
       }
     }
 
@@ -393,3 +411,5 @@
   </script>
 </body>
 </html>
+
+          
