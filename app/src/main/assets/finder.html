@@ -228,39 +228,49 @@
 
   <script src="cordova.js"></script>
   <script>
-    const UNITY_GAME_ID = "800484296";
-    const TEST_MODE = true;
-    const BANNER_ID = "BP_Banner_Android";
-    const INTERSTITIAL_ID = "BP_Interstitial_Android";
-    const REWARDED_ID = "BP_Rewarded_Android";
+    
+const UNITY_GAME_ID = "800484296";
+const TEST_MODE = true;
 
-    let searchCount = 0;
-    let vipUnlocked = false;
+const BANNER_ID = "BP_Banner_Android";
+const INTERSTITIAL_ID = "BP_Interstitial_Android";
+const REWARDED_ID = "BP_Rewarded_Android";
 
-    document.addEventListener("deviceready", function () {
-      if (window.unityads) {
-        window.unityads.initialize(UNITY_GAME_ID, TEST_MODE, function () {
-          showBannerAd();
-        }, function (err) {
-          console.error("Unity Ads Error:", err);
-        });
-      }
-    }, false);
+let searchCount = 0;
+let vipUnlocked = false;
 
-    function showBannerAd() {
-      if (window.unityads) {
-        window.unityads.showBanner(BANNER_ID, "BOTTOM_CENTER");
-        document.getElementById("bannerPlaceholder").style.display = "none";
-      }
-    }
+function showBannerAd() {
+  if (window.AndroidAds) {
+    window.AndroidAds.showBanner(BANNER_ID);
+  }
+}
 
-    function showInterstitialAd() {
-      if (window.unityads) {
-        window.unityads.showInterstitial(INTERSTITIAL_ID);
-      }
-    }
+function showInterstitialAd() {
+  if (window.AndroidAds) {
+    window.AndroidAds.showInterstitial(INTERSTITIAL_ID);
+  }
+}
 
-    function showRewardedAd() {
+function showRewardedAd() {
+  if (window.AndroidAds) {
+    window.AndroidAds.showRewarded(REWARDED_ID);
+  } else {
+    alert("Unity Ads connection is not available.");
+  }
+}
+
+// Called by Android only after Unity confirms the reward.
+window.onUnityRewarded = function () {
+  vipUnlocked = true;
+  document.getElementById("rewardBox").style.display = "none";
+  alert("Extra Models Unlocked! 🎉");
+  renderList();
+};
+
+window.onUnityRewardFailed = function () {
+  alert("Ad is not ready. Please try again.");
+};
+ {
       if (window.unityads) {
         window.unityads.showRewarded(REWARDED_ID, function () {
           vipUnlocked = true;
